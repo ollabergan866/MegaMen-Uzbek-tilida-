@@ -13,6 +13,8 @@ jobs:
         run: |
           unzip -o MegaManX_UZ_UltraHD_APK_Project.zip -d proj
           cd proj
+          sed -i 's/LibretroDroid:0.11.0/LibretroDroid:0.13.2/g' app/build.gradle.kts
+          sed -i 's/ShaderConfig.CUT3/ShaderConfig.CUT3()/g; s/ShaderConfig.CUT2/ShaderConfig.CUT2()/g' app/src/main/java/uz/megamanx/ultrahd/MainActivity.kt
           mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
           curl -fSL https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/snes9x_libretro_android.so.zip -o s64.zip
           unzip -o s64.zip -d /tmp/s64
