@@ -1,0 +1,35 @@
+name: Mega Man X UZ APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: ZIP ochish va Snes9x yadrosini yuklash
+        run: |
+          unzip -o MegaManX_UZ_UltraHD_APK_Project.zip -d proj
+          cd proj
+          mkdir -p app/src/main/jniLibs/arm64-v8a app/src/main/jniLibs/armeabi-v7a
+          curl -fSL https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/snes9x_libretro_android.so.zip -o s64.zip
+          unzip -o s64.zip -d /tmp/s64
+          cp /tmp/s64/snes9x_libretro_android.so app/src/main/jniLibs/arm64-v8a/libsnes9x_libretro_android.so
+          curl -fSL https://buildbot.libretro.com/nightly/android/latest/armeabi-v7a/snes9x_libretro_android.so.zip -o s32.zip
+          unzip -o s32.zip -d /tmp/s32
+          cp /tmp/s32/snes9x_libretro_android.so app/src/main/jniLibs/armeabi-v7a/libsnes9x_libretro_android.so
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: APK yig'ish
+        run: |
+          cd proj
+          gradle assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MegaManX_UZ_UltraHD.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MegaManX_UZ_UltraHD_APK
+          path: MegaManX_UZ_UltraHD.apk
+          
